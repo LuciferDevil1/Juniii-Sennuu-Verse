@@ -90,22 +90,13 @@
 </head>
 
 <body>
-<audio id="bgm" loop></audio>
-<input type="file" id="pickPics" accept="image/*" multiple style="display:none">
-<input type="file" id="pickMusic" accept="audio/*" style="display:none">
 <canvas id="bg"></canvas>
-<button id="musicBtn" title="music on/off">🎵</button>
 
 <!-- 1. Heart -->
 <div id="heartTxt" class="screen">
   <span id="clickMe">Click! 💗</span>
   <div id="heart"><button id="button" onclick="play()"></button></div>
   <div id="sub">a little surprise for my Aashupiee 🌷</div>
-  <div id="picker">
-    <button onclick="document.getElementById('pickPics').click()">📷 add photos</button>
-    <button onclick="document.getElementById('pickMusic').click()">🎶 add “Forever”</button>
-    <div id="pickNote"></div>
-  </div>
 </div>
 
 <!-- 2. Slideshow -->
@@ -144,7 +135,7 @@
 <script>
 /* ======== CONFIG ======== */
 var START = new Date(2024, 10, 28, 0, 0, 0);          // 28 November 2024
-var imageArray = ["pic/pic1.png","pic/pic2.png","pic/pic3.png","pic/pic4.png","pic/pic5.png"];
+var imageArray = ["IMG_1755.jpeg","IMG_1756.jpeg","IMG_1753.jpeg","IMG_1754.jpeg","IMG_1752.jpeg"];
 var txtArray = [
   "Hellooo my dearest Babbbuuuu Aashupiee!! 🌷",
   "Pink tulips, just like you… soft, sweet and my favourite 💗",
@@ -180,30 +171,19 @@ addEventListener('pointerdown', function(e){
   document.body.appendChild(h); setTimeout(function(){h.remove()},1600);
 });
 
-/* ======== MUSIC: "Forever" (put the file at music/forever.mp3) ======== */
-var bgm = document.getElementById('bgm'), mb = document.getElementById('musicBtn');
-var musicList = ["music/forever.mp3","music/Forever.mp3","music/forever.m4a","music/forever.wav","music/music.mp3"], mi = 0;
-bgm.onerror = function(){ if (!bgm.dataset.user && ++mi < musicList.length){ bgm.src = musicList[mi]; } };
-bgm.src = musicList[0];
-
-/* ======== PHOTO LOADER: tries png/jpg/jpeg/webp, or photos picked by hand ======== */
-var userPics = [], exts = ['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
-function loadPic(i, tries){
-  tries = tries || 0;
-  if (userPics[i]){ imgEl.src = userPics[i]; return; }
-  imgEl.onerror = function(){ if (tries+1 < exts.length) loadPic(i, tries+1); else imgEl.removeAttribute('src'); };
-  imgEl.src = 'pic/pic' + (i+1) + '.' + exts[tries];
+/* ======== PHOTO LOADER: pic1..pic5 (jpeg/jpg/png/webp), in the main folder or /pic ======== */
+var folders = ['', 'pic/'], exts = ['jpeg','jpg','png','webp','JPEG','JPG','PNG'];
+function candidates(i){
+  var list = [], n = 'pic' + (i+1);
+  folders.forEach(function(f){ exts.forEach(function(e){ list.push(f + n + '.' + e); }); });
+  list.push(imageArray[i]);                       // last resort: original IMG_ name
+  return list;
 }
-document.getElementById('pickPics').onchange = function(e){
-  userPics = Array.prototype.map.call(e.target.files, function(f){ return URL.createObjectURL(f); });
-  document.getElementById('pickNote').textContent = '✅ ' + userPics.length + ' photo(s) added';
-};
-document.getElementById('pickMusic').onchange = function(e){
-  var f = e.target.files[0]; if (!f) return;
-  bgm.dataset.user = '1'; bgm.src = URL.createObjectURL(f);
-  document.getElementById('pickNote').textContent = '✅ music added: ' + f.name;
-};
-mb.onclick = function(){ if (bgm.paused){ bgm.play(); mb.textContent='🎵'; } else { bgm.pause(); mb.textContent='🔇'; } };
+function loadPic(i, tries){
+  tries = tries || 0; var list = candidates(i);
+  imgEl.onerror = function(){ if (tries+1 < list.length) loadPic(i, tries+1); else imgEl.removeAttribute('src'); };
+  imgEl.src = list[tries];
+}
 
 /* ======== TYPEWRITER ======== */
 function typeWrite(el, text, speed, done){
@@ -219,8 +199,7 @@ function show(id){ document.getElementById(id).classList.remove('hidden'); }
 function hide(id){ document.getElementById(id).classList.add('hidden'); }
 
 function play(){
-  hide('heartTxt'); mb.style.display = 'block';
-  try { bgm.play(); } catch(e){}
+  hide('heartTxt');
   setTimeout(function(){ show('imgTxt'); slide(0); }, 900);
 }
 
@@ -245,7 +224,7 @@ function finale(){
   }, 1000);
 }
 
-/* ======== COUNTDOWN (since 28 Nov 2023) ======== */
+/* ======== COUNTDOWN (since 28 Nov 2024) ======== */
 function tick(){
   var diff = Math.floor((Date.now() - START.getTime())/1000);
   document.getElementById('d').textContent = Math.floor(diff/86400);
